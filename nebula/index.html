@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Pocket nebula</title>
+<meta name="claude:search" content="An interactive particle galaxy toy: thousands of glowing stars swirl, collapse and explode under your fingers, with a soft synth that plays as you touch. Works with multi-touch on phones and with a mouse on desktop. A generative art sandbox in the spirit of gravity and fluid simulators, set on a deep night sky.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f3eefc;--dim:#a99fc4;--acc:#ff5fa2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#05030c;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+header{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 18px) 20px 0;pointer-events:none;transition:opacity .8s}
+h1{font:600 clamp(32px,8vw,52px)/1.05 Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em}
+header p{margin:6px 0 0;color:var(--dim);font-size:15px;max-width:30ch}
+body.played header p{opacity:0;transition:opacity 1s}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;gap:2px;padding:5px;border-radius:999px;background:rgba(20,12,40,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.09);max-width:calc(100vw - 24px);flex-wrap:nowrap;justify-content:center}
+button{font:600 14px Inter,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:999px;min-height:44px;padding:0 13px;white-space:nowrap;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#120a24}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#stat{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 22px);font-size:13px;color:var(--dim);text-align:right;pointer-events:none;font-variant-numeric:tabular-nums}
+#stat b{display:block;color:var(--ink);font-size:20px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header>
+<h1>Pocket nebula</h1>
+<p>Touch the sky. Hold to pull the stars in, use more fingers for more gravity.</p>
+</header>
+<div id="stat"><b id="n">0</b>stars · <span id="fps">60</span> fps</div>
+<nav>
+<button data-m="pull" aria-pressed="true">Pull</button>
+<button data-m="swirl" aria-pressed="false">Swirl</button>
+<button data-m="push" aria-pressed="false">Push</button>
+<button id="bang">Big bang</button>
+<button id="snd" aria-pressed="false">Sound</button>
+</nav>
+<script>
+{
+const cv=document.getElementById('c'),cx=cv.getContext('2d',{alpha:false});
+const mobile=matchMedia('(pointer:coarse)').matches;
+const N=mobile?6000:12000;
+const DPR=Math.min(devicePixelRatio||1,mobile?2:1.5);
+let W,H;
+const px=new Float32Array(N),py=new Float32Array(N),vx=new Float32Array(N),vy=new Float32Array(N);
+const B=24,buckets=Array.from({length:B},(_,i)=>`hsl(${(250+i*6.5)%360} 95% ${58+i*0.6}%)`);
+let mode='pull';
+const touches=new Map();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function size(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#05030c';cx.fillRect(0,0,W,H)}
+function galaxy(){
+  const c1=W/2,c2=H/2,r=Math.min(W,H)*.42;
+  for(let i=0;i<N;i++){
+    const arm=i%3,t=Math.random(),a=arm*2.094+t*5.5+(Math.random()-.5)*.5,d=t*r+(Math.random()-.5)*18;
+    px[i]=c1+Math.cos(a)*d;py[i]=c2+Math.sin(a)*d;
+    const s=.9+Math.sqrt(t)*1.4;vx[i]=-Math.sin(a)*s;vy[i]=Math.cos(a)*s;
+  }
+}
+function bang(x,y){
+  for(let i=0;i<N;i++){const a=Math.random()*6.283,s=Math.random()**.5*14+1;px[i]=x;py[i]=y;vx[i]=Math.cos(a)*s;vy[i]=Math.sin(a)*s}
+  boom();
+}
+size();galaxy();
+addEventListener('resize',()=>{size()});
+
+// audio
+let ac,master,on=false;const voices=new Map();
+const scale=[0,3,5,7,10,12,15,17,19,22,24];
+function initAudio(){
+  if(ac)return;
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    master=ac.createGain();master.gain.value=.35;
+    const dl=ac.createDelay(1);dl.delayTime.value=.33;const fb=ac.createGain();fb.gain.value=.42;
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;
+    master.connect(ac.destination);master.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(ac.destination);
+  }catch(e){ac=null}
+}
+function note(x){return 110*2**(scale[Math.min(scale.length-1,Math.floor(x/W*scale.length))]/12)}
+function voiceOn(id,x,y){
+  if(!on||!ac)return;
+  const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
+  o.type='sawtooth';o2.type='triangle';const fr=note(x);o.frequency.value=fr;o2.frequency.value=fr*2.005;
+  f.type='lowpass';f.Q.value=6;f.frequency.value=300+(1-y/H)*3000;
+  g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.18,ac.currentTime+.08);
+  o.connect(f);o2.connect(f);f.connect(g);g.connect(master);o.start();o2.start();
+  voices.set(id,{o,o2,f,g});
+}
+function voiceMove(id,x,y){const v=voices.get(id);if(!v)return;const t=ac.currentTime,fr=note(x);v.o.frequency.setTargetAtTime(fr,t,.05);v.o2.frequency.setTargetAtTime(fr*2.005,t,.05);v.f.frequency.setTargetAtTime(300+(1-y/H)*3000,t,.05)}
+function voiceOff(id){const v=voices.get(id);if(!v)return;const t=ac.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.25);v.o.stop(t+1.5);v.o2.stop(t+1.5);voices.delete(id)}
+function boom(){
+  if(!on||!ac)return;const t=ac.currentTime;
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(30,t+1.2);
+  g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+1.5);o.connect(g);g.connect(master);o.start();o.stop(t+1.6);
+}
+
+// input
+cv.addEventListener('pointerdown',e=>{
+  cv.setPointerCapture(e.pointerId);document.body.classList.add('played');
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});voiceOn(e.pointerId,e.clientX,e.clientY);
+});
+cv.addEventListener('pointermove',e=>{const t=touches.get(e.pointerId);if(t){t.x=e.clientX;t.y=e.clientY;voiceMove(e.pointerId,e.clientX,e.clientY)}});
+const up=e=>{const t=touches.get(e.pointerId);if(t&&performance.now()-t.t<180&&touches.size===1&&mode!=='push')pulse(t.x,t.y);touches.delete(e.pointerId);voiceOff(e.pointerId)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function pulse(x,y){for(let i=0;i<N;i++){const dx=px[i]-x,dy=py[i]-y,d2=dx*dx+dy*dy+400;if(d2<40000){const f=600/d2;vx[i]+=dx*f;vy[i]+=dy*f}}}
+
+const btns=[...document.querySelectorAll('[data-m]')];
+btns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;btns.forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+document.getElementById('bang').addEventListener('click',()=>{document.body.classList.add('played');bang(W/2,H/2)});
+const sb=document.getElementById('snd');
+sb.addEventListener('click',()=>{initAudio();if(!ac){sb.textContent='No audio';return}ac.resume().catch(()=>{});on=!on;sb.setAttribute('aria-pressed',on)});
+
+// sim
+const nEl=document.getElementById('n'),fEl=document.getElementById('fps');
+let last=performance.now(),frames=0,shown=0;
+const paths=new Array(B);
+function frame(now){
+  const dt=Math.min(2,(now-last)/16.67);last=now;
+  frames++;
+  if(now-shown>500){fEl.textContent=Math.round(frames*1000/(now-shown));frames=0;shown=now}
+  // wells
+  const wells=[];
+  if(touches.size){for(const t of touches.values())wells.push(t.x,t.y)}
+  else{const T=now/1000;wells.push(W/2+Math.cos(T*.3)*W*.08,H/2+Math.sin(T*.4)*H*.06)}
+  const nw=wells.length/2,idle=!touches.size;
+  const G=(idle?900:2600)*(mode==='push'&&!idle?-1:1),sw=mode==='swirl'&&!idle;
+  const damp=idle?.999:.985;
+  cx.globalCompositeOperation='source-over';
+  cx.fillStyle=reduce?'rgba(5,3,12,1)':'rgba(5,3,12,.22)';cx.fillRect(0,0,W,H);
+  for(let b=0;b<B;b++)paths[b]=new Path2D();
+  for(let i=0;i<N;i++){
+    let ax=0,ay=0;
+    for(let k=0;k<nw;k++){
+      const dx=wells[k*2]-px[i],dy=wells[k*2+1]-py[i],d2=dx*dx+dy*dy+900,inv=G/(d2*Math.sqrt(d2));
+      if(sw){ax+=(dx*.35-dy)*inv;ay+=(dy*.35+dx)*inv}else{ax+=dx*inv;ay+=dy*inv}
+    }
+    vx[i]=(vx[i]+ax*dt)*damp;vy[i]=(vy[i]+ay*dt)*damp;
+    px[i]+=vx[i]*dt;py[i]+=vy[i]*dt;
+    if(px[i]<-50){px[i]=-50;vx[i]*=-.5}else if(px[i]>W+50){px[i]=W+50;vx[i]*=-.5}
+    if(py[i]<-50){py[i]=-50;vy[i]*=-.5}else if(py[i]>H+50){py[i]=H+50;vy[i]*=-.5}
+    const sp=vx[i]*vx[i]+vy[i]*vy[i];
+    const b=Math.min(B-1,(Math.sqrt(sp)*2.2)|0);
+    paths[b].rect(px[i],py[i],1.6,1.6);
+  }
+  cx.globalCompositeOperation='lighter';
+  for(let b=0;b<B;b++){cx.fillStyle=buckets[b];cx.fill(paths[b])}
+  // finger glows
+  for(let k=0;k<nw&&!idle;k++){
+    const x=wells[k*2],y=wells[k*2+1],g=cx.createRadialGradient(x,y,0,x,y,70);
+    g.addColorStop(0,mode==='push'?'rgba(120,200,255,.35)':'rgba(255,95,162,.35)');g.addColorStop(1,'rgba(0,0,0,0)');
+    cx.fillStyle=g;cx.fillRect(x-70,y-70,140,140);
+  }
+  requestAnimationFrame(frame);
+}
+let c=0;const tick=()=>{c=Math.min(N,c+Math.ceil(N/40));nEl.textContent=c.toLocaleString();if(c<N)requestAnimationFrame(tick)};tick();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
