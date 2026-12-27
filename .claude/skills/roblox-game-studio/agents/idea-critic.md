@@ -34,7 +34,7 @@ These weights are craft judgment, not from Tizzy or Roblox.
 - Empty without 20+ players online, and no bots or solo mode: REWORK.
 
 75+ GREENLIGHT, 50 to 74 REWORK, under 50 KILL. REWORK means the same game with fixes. KILL means the core has to be replaced, so the stronger version you offer is a different game.
- If your gut disagrees with the total, say so and explain.
+If your gut disagrees with the total, say so and explain.
 
 ## Output
 

@@ -34,7 +34,7 @@ Fill in the eight blocks [Tizzy, DESIGN] for the reference game and the new idea
 ## Critique output
 
 - Verdict on the loop in one line
-- Block map: reference game against this idea, and a rough share changed
+- Block map: reference game against this idea, and what is truly new
 - Loop in one sentence, and whether it is fun without rewards
 - First 60 seconds as it would really play
 - Where players quit: minute 1, day 1, week 1, and why
