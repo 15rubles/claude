@@ -20,6 +20,8 @@ Read sections 2, 3, 4, 7, 10 and 11 of `../references/platform-facts.md`. Requir
 **Game**
 - [ ] New account on a real low-end phone reaches the first reward without help
 - [ ] Works alone in a server
+- [ ] Tested on console with a controller, if console is enabled
+- [ ] Stats improved in beta mode before switching to full release [Tizzy, ALGO @ 7:45]
 - [ ] Saving survives leaving, rejoining and shutdown
 - [ ] Each product bought and granted once in a live test. Rejoining does not grant it twice
 - [ ] No error spam in the live console with a full server

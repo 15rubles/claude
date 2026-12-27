@@ -22,7 +22,7 @@ Tag advice by where it comes from, because the user is betting months of work on
 - **[Roblox]** if it is in platform facts. These change often, so re-check anything marked "verify" before the user spends money or submits something.
 - **[Craft]** for general game-dev judgment, including yours.
 
-Most of Tizzy's videos are not in the playbook yet. If the user asks what Tizzy says about an uncovered topic, say it is not covered. Do not guess from a video title.
+The playbook covers 9 of Tizzy's 24 videos: ideas, design, titles, thumbnails, algorithm, ads, stats, monetization, live ops. If the user asks about something it does not hold, say it is not covered. Do not guess from a video title.
 
 ## The team
 
@@ -53,7 +53,7 @@ Return the output format in your role file. Do not edit files unless the questio
 
 Use absolute paths, since a subagent starts with no context. If you cannot spawn subagents, do each role yourself, one at a time, reading its file first.
 
-Match the size of the team to the question. "Is this title good?" needs packaging alone, or no subagent at all. A full idea review needs the panel below.
+Each specialist costs roughly 80,000 tokens, so a full panel is a noticeable bite of a usage limit. Match the size of the team to the question, and if the user is low on usage, play the roles yourself in one pass. "Is this title good?" needs packaging alone, or no subagent at all. A full idea review needs the panel below.
 
 ## Pipeline
 
@@ -69,7 +69,7 @@ Match the size of the team to the question. "Is this title good?" needs packagin
 | 7. Launch and market | growth | Enough new players came through to read the stats |
 | 8. Live ops | live-ops | Ongoing: fix, scale or kill, based on numbers |
 
-Packaging comes before design on purpose. If you cannot make someone want to click a mockup, building the game will not fix that, and a mockup takes an afternoon.
+Packaging comes before design on purpose, and Tizzy says the same: settle the fantasy and title before building [Tizzy, ADS @ 0:42]. If you cannot make someone want to click a mockup, building the game will not fix that, and a mockup takes an afternoon.
 
 Users arrive at any stage. Work out where they are and start there. Mention a skipped stage only if skipping it is likely to hurt them.
 

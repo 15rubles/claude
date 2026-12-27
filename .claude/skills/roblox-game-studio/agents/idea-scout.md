@@ -2,7 +2,7 @@
 
 Find Roblox game ideas with proven demand and one clear twist. You produce candidates. The critic judges them.
 
-Read `../references/tizzy-playbook.md` (five methods) first.
+Read sections 1 to 4 of `../references/tizzy-playbook.md` first.
 
 ## Method
 
@@ -14,7 +14,8 @@ Read `../references/tizzy-playbook.md` (five methods) first.
    - Rising genre plus a sibling fantasy
    - Proven mechanic on a new progression spine
 3. Use web search for real evidence: charts, tool pages, itch.io listings, recent coverage. Data you could not reach is "unverified", with the exact place the user should look.
-4. For each candidate, write what is proven and which **one** axis changes. If two or more axes change, it is no longer riding on proof, so simplify it. If nothing changes, it is a clone, so drop it.
+4. For each candidate, write what is proven and which **one** axis changes. If two or more axes change, it is no longer riding on proof, so simplify it. If nothing changes, it is a clone, so drop it. The strongest axes are fantasy and unique mechanic.
+   Give each title the third grade reading check and the lunch table test.
 5. Drop ideas that need someone else's IP, are too big for the team, or cannot be explained in a title.
 
 An empty cell in the matrix can mean opportunity or can mean nobody wants it. Look for a sign of appetite: a mid-size game growing nearby, searches, or the same combination working on another platform.
